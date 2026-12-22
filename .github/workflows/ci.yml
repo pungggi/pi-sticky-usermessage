@@ -33,8 +33,15 @@ jobs:
           # still ignores unrelated paths such as `src/latest/`.
           set -o pipefail
           npm pack --dry-run 2>&1 | tee pack.log
-          if grep -E '(__tests__/|(^|[ /])tests?/|coverage/|\.github/|vitest\.config)' pack.log; then
-            echo "::error::forbidden file in the tarball, see pack.log"
+          # Only the tarball's file lines: npm also logs script text such as
+          # "npm notice run … scripts/…", which is not a file in the package.
+          grep -E '^npm notice [0-9.]+[kMB]* +\S' pack.log > files.log || true
+          if [ ! -s files.log ]; then
+            echo "::error::no tarball file list found in pack.log, has npm's output format changed?"
+            exit 1
+          fi
+          if grep -E '(__tests__/|(^|[ /])tests?/|coverage/|\.github/|vitest\.config)' files.log; then
+            echo "::error::forbidden file in the tarball, see files.log"
             exit 1
           fi
           grep -E 'src/index\.ts' pack.log
