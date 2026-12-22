@@ -20,7 +20,7 @@
   "type": "module",
   "files": [
     "CHANGELOG.md",
-    "src",
+    "src/index.ts",
     "docs",
     "README.md"
   ],
